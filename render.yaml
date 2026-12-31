@@ -3,7 +3,7 @@ services:
     name: arcade-online-api
     runtime: node
     plan: free
-    region: ohio
+    region: virginia
     rootDir: backend
     buildCommand: npm install
     startCommand: npm start

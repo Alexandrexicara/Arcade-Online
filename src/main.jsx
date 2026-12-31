@@ -20,6 +20,10 @@ function EmulatorFrame({ romUrl }) {
 
 function App() {
   const [playing, setPlaying] = useState(false);
+  const [localRomUrl, setLocalRomUrl] = useState('');
+  const [localRomName, setLocalRomName] = useState('');
+
+  useEffect(() => () => { if (localRomUrl) URL.revokeObjectURL(localRomUrl); }, [localRomUrl]);
   const [search, setSearch] = useState('');
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState('login');
@@ -65,7 +69,7 @@ function App() {
 
   const startGame = () => {
     if (!user) { setAuthMode('login'); setAuthOpen(true); return; }
-    if (!streetFighterRomUrl) {
+    if (!streetFighterRomUrl && !localRomUrl) {
       document.getElementById('rom-notice')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
@@ -111,8 +115,8 @@ function App() {
             </article>}
             {(!search || 'em breve'.includes(search.toLowerCase())) && <article className="coming-card"><div className="coming-icon"><Gamepad2 size={30}/></div><strong>Mais clássicos em breve</strong><p>Estamos preparando a biblioteca.</p><span>PRÓXIMA FASE</span></article>}
           </div>
-          <div className="rom-notice" id="rom-notice"><ShieldCheck size={20}/><div><strong>Street Fighter II: The World Warrior (1991) — aguardando ROM autorizada</strong><p>Versão selecionada: Street Fighter II: The World Warrior (World 910522), de 1991 (MAME: sf2). O emulador web está integrado, mas a partida só será liberada quando houver uma ROM cuja hospedagem e distribuição estejam autorizadas pelo titular dos direitos. O cadastro já está sendo preparado, mas nenhuma cobrança será feita sem definição e configuração do pagamento.</p></div></div>
-          {playing && <div className="player-overlay"><div className="player-panel"><div className="player-heading"><div><span className="eyebrow">ARCADE ONLINE / AGORA JOGANDO</span><h2>Street Fighter</h2></div><button className="icon-button" onClick={()=>setPlaying(false)} aria-label="Fechar jogo"><X/></button></div><EmulatorFrame romUrl={streetFighterRomUrl}/><p className="player-help">Dica: conecte um controle USB ou Bluetooth compatível, ou use os controles na tela do emulador.</p></div></div>}
+          <div className="rom-notice" id="rom-notice"><ShieldCheck size={20}/><div><strong>Street Fighter II: The World Warrior (1991)</strong><p>O emulador já está integrado. Para iniciar, selecione uma ROM ZIP que você tenha direito de usar. O arquivo será carregado somente nesta sessão do navegador; não será enviado ao site nem publicado no GitHub. Versão esperada: World 910522 (MAME: sf2).</p><label className="rom-upload">Selecionar ROM ZIP<input type="file" accept=".zip,application/zip" onChange={event=>{const file=event.target.files?.[0];if(!file)return;if(!file.name.toLowerCase().endsWith('.zip')){event.target.value='';return;}const url=URL.createObjectURL(file);setLocalRomUrl(url);setLocalRomName(file.name);if(user)setPlaying(true);else{setAuthMode('login');setAuthOpen(true);}}}/></label>{localRomName && <p className="rom-selected">Arquivo selecionado: {localRomName}</p>}{!localRomUrl && streetFighterRomUrl && <p>ROM configurada no servidor.</p>}</div></div>
+          {playing && <div className="player-overlay"><div className="player-panel"><div className="player-heading"><div><span className="eyebrow">ARCADE ONLINE / AGORA JOGANDO</span><h2>Street Fighter</h2></div><button className="icon-button" onClick={()=>setPlaying(false)} aria-label="Fechar jogo"><X/></button></div><EmulatorFrame romUrl={localRomUrl || streetFighterRomUrl}/><p className="player-help">Dica: conecte um controle USB ou Bluetooth compatível, ou use os controles na tela do emulador.</p></div></div>}
         </section>
 
         <section className="how section" id="como-funciona"><div className="eyebrow">SIMPLES ASSIM</div><h2>Jogue sem <span>instalar.</span></h2><div className="steps"><div><b>01</b><h3>Crie sua conta</h3><p>Faça seu cadastro gratuito para acessar sua área de jogador.</p></div><div><b>02</b><h3>Escolha o jogo</h3><p>A biblioteca mostra os jogos disponíveis para jogar online.</p></div><div><b>03</b><h3>Comece a jogar</h3><p>O emulador roda no navegador, sem instalação local.</p></div></div></section>

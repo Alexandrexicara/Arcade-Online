@@ -8,6 +8,7 @@ Plataforma de jogos retrô executados no navegador. O visitante não precisa ins
 - API Node.js + Express: Render em https://arcade-online-api.onrender.com
 - Neon Postgres: contas, catálogo, assinaturas e dados de jogadores.
 - EmulatorJS: camada de emulação carregada no navegador a partir de CDN.
+- Neon Fighters: jogo de luta original incluído no frontend e jogável sem ROM.
 
 ## Frontend (Netlify)
 
@@ -53,6 +54,10 @@ A cobrança de manutenção está intencionalmente desativada. Não cobrar usuá
 Street Fighter II: The World Warrior (World 910522, 1991; MAME short name `sf2`) é o jogo priorizado no catálogo. A ROM original não está incluída. Para liberar a partida em produção, é necessário obter uma cópia e autorização que permitam hospedar e distribuir o arquivo aos visitantes. Um download gratuito encontrado na internet não comprova autorização de redistribuição. Não subir ROM comercial para o GitHub.
 
 Quando houver arquivo legalmente autorizado de Street Fighter II (1991), configure `VITE_STREET_FIGHTER_ROM_URL` como URL HTTPS do arquivo. A URL deve ser acessível pelo navegador e a hospedagem precisa permitir tráfego e uso compatíveis com a licença.
+
+## Jogo original incluído
+
+O catálogo inclui `Neon Fighters`, uma arena de luta original criada para o Arcade Online. Ela roda em Canvas dentro do frontend, com personagem controlado por A/D/W/F, adversário controlado pelo computador, barras de vida e efeitos visuais próprios. Esse jogo não usa personagens, código, sprites, música ou ROM de Street Fighter e não exige autorização da Capcom.
 
 ## Desenvolvimento local
 

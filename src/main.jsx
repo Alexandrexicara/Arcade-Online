@@ -18,8 +18,53 @@ function EmulatorFrame({ romUrl }) {
   return <iframe className="emulator-frame" title="Emulador de Street Fighter II: The World Warrior (1991)" srcDoc={srcDoc} allow="autoplay; fullscreen; gamepad" />;
 }
 
+function NeonFighters({ onClose }) {
+  const canvasRef = React.useRef(null);
+  const keys = React.useRef({});
+  const [round, setRound] = useState('FIGHT!');
+  const [playerHealth, setPlayerHealth] = useState(100);
+  const [enemyHealth, setEnemyHealth] = useState(100);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const ctx = canvas.getContext('2d');
+    const state = { player: { x: 170, y: 0, vx: 0, vy: 0, hp: 100, attack: 0, hit: 0 }, enemy: { x: 660, y: 0, vx: 0, vy: 0, hp: 100, attack: 0, hit: 0 }, frame: 0, over: false };
+    const down = event => { keys.current[event.key.toLowerCase()] = true; if (['ArrowLeft','ArrowRight','ArrowUp',' '].includes(event.key)) event.preventDefault(); };
+    const up = event => { keys.current[event.key.toLowerCase()] = false; };
+    window.addEventListener('keydown', down); window.addEventListener('keyup', up);
+    const hit = (attacker, defender, damage) => { if (attacker.attack > 0 && attacker.attack < 12 && Math.abs(attacker.x - defender.x) < 100 && defender.hit <= 0) { defender.hp = Math.max(0, defender.hp - damage); defender.hit = 16; defender.vx = attacker.x < defender.x ? 7 : -7; } };
+    const drawFighter = (fighter, color, accent, flip = false) => {
+      const x = fighter.x, y = 340 - fighter.y; ctx.save(); ctx.translate(x, y); if (flip) ctx.scale(-1, 1); ctx.globalAlpha = fighter.hit % 4 < 2 ? 1 : .55;
+      ctx.fillStyle = '#05040a'; ctx.beginPath(); ctx.ellipse(0, 17, 45, 9, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = color; ctx.lineWidth = 10; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-10, -28); ctx.lineTo(-18, 12); ctx.moveTo(10, -28); ctx.lineTo(20, 12); ctx.stroke();
+      ctx.fillStyle = color; ctx.fillRect(-27, -95, 54, 68); ctx.fillStyle = accent; ctx.fillRect(-27, -54, 54, 12);
+      ctx.fillStyle = '#f5c5a7'; ctx.beginPath(); ctx.arc(0, -116, 25, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = accent; ctx.beginPath(); ctx.arc(0, -125, 26, Math.PI, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = color; ctx.lineWidth = 11; ctx.beginPath(); ctx.moveTo(-25, -78); ctx.lineTo(-55, -53); ctx.moveTo(25, -78); ctx.lineTo(55, -53); ctx.stroke();
+      if (fighter.attack > 0 && fighter.attack < 12) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(62, -59, 24, -.8, .8); ctx.stroke(); } ctx.restore();
+    };
+    const loop = () => {
+      state.frame += 1; const p = state.player, e = state.enemy;
+      if (!state.over) {
+        p.vx = 0; if (keys.current.a) p.vx = -4.5; if (keys.current.d) p.vx = 4.5; if (keys.current.w && p.y === 0) p.vy = 13; if (keys.current.f && p.attack <= 0) p.attack = 18;
+        if (state.frame % 70 === 0 && Math.abs(p.x - e.x) < 155) e.attack = 18; else if (Math.abs(p.x - e.x) > 115) e.vx = p.x < e.x ? -2.1 : 2.1; else e.vx = 0;
+        [p, e].forEach(f => { f.x += f.vx; f.x += f.vx === 0 ? (f === e ? e.vx : 0) : 0; f.y += f.vy; f.vy -= .7; if (f.y < 0) { f.y = 0; f.vy = 0; } f.x = Math.max(55, Math.min(775, f.x)); if (f.attack > 0) f.attack--; if (f.hit > 0) f.hit--; });
+        hit(p, e, 8); hit(e, p, 6); setPlayerHealth(p.hp); setEnemyHealth(e.hp); if (p.hp <= 0 || e.hp <= 0) { state.over = true; setRound(e.hp <= 0 ? 'YOU WIN!' : 'TRY AGAIN'); }
+      }
+      const gradient = ctx.createLinearGradient(0, 0, 0, 390); gradient.addColorStop(0, '#15102b'); gradient.addColorStop(1, '#090711'); ctx.fillStyle = gradient; ctx.fillRect(0, 0, 830, 390);
+      ctx.strokeStyle = '#8c5bff55'; ctx.lineWidth = 1; for (let x = 0; x < 830; x += 42) { ctx.beginPath(); ctx.moveTo(415, 265); ctx.lineTo(x, 390); ctx.stroke(); } for (let y = 280; y < 390; y += 22) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(830, y); ctx.stroke(); }
+      ctx.fillStyle = '#211536'; ctx.fillRect(0, 340, 830, 50); drawFighter(p, '#ff3e9d', '#ffd65a'); drawFighter(e, '#6d59ff', '#70e8ff', true);
+      ctx.fillStyle = '#fff'; ctx.font = '900 28px Barlow Condensed, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(round, 415, 55); ctx.font = '700 12px Inter, sans-serif'; ctx.fillText('A/D mover  •  W saltar  •  F golpear', 415, 80);
+      ctx.fillStyle = '#ff3e9d'; ctx.fillRect(32, 25, 270 * (p.hp / 100), 12); ctx.strokeStyle = '#fff8'; ctx.strokeRect(32, 25, 270, 12); ctx.fillStyle = '#6d59ff'; ctx.fillRect(528, 25, 270 * (e.hp / 100), 12); ctx.strokeStyle = '#fff8'; ctx.strokeRect(528, 25, 270, 12);
+      requestAnimationFrame(loop);
+    }; loop();
+    return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); };
+  }, [round]);
+  return <div className="player-overlay"><div className="player-panel original-game-panel"><div className="player-heading"><div><span className="eyebrow">ARCADE ONLINE / JOGO ORIGINAL</span><h2>Neon Fighters</h2></div><button className="icon-button" onClick={onClose} aria-label="Fechar jogo"><X/></button></div><div className="health-labels"><span>PLAYER 1</span><span>CPU</span></div><canvas ref={canvasRef} width="830" height="390" className="fight-canvas"/><p className="player-help">Jogo original do Arcade Online. Use A/D para mover, W para saltar e F para atacar.</p></div></div>;
+}
+
 function App() {
   const [playing, setPlaying] = useState(false);
+  const [originalGame, setOriginalGame] = useState(false);
   const [localRomUrl, setLocalRomUrl] = useState('');
   const [localRomName, setLocalRomName] = useState('');
 
@@ -113,10 +158,15 @@ function App() {
               <div className="game-art street-art"><div className="game-art-tag">CLÁSSICO • 1991</div><div className="sf-logo">STREET<br/><b>FIGHTER II</b><small>THE WORLD WARRIOR</small></div><div className="fighter fighter-one">龍</div><div className="fighter fighter-two">拳</div></div>
               <div className="game-info"><div><h3>Street Fighter II: The World Warrior</h3><p>1991 • Capcom • Arcade • 2 jogadores</p></div><button className="play-button" onClick={startGame}>JOGAR <ChevronRight size={17}/></button></div>
             </article>}
+            {(!search || 'neon fighters luta original arcade'.includes(search.toLowerCase())) && <article className="game-card featured original-card">
+              <div className="game-art neon-art"><div className="game-art-tag">ORIGINAL • 2026</div><div className="neon-logo">NEON<br/><b>FIGHTERS</b><small>ARCADE ONLINE</small></div><div className="neon-spark spark-one">✦</div><div className="neon-spark spark-two">✦</div></div>
+              <div className="game-info"><div><h3>Neon Fighters</h3><p>2026 • Arcade Online • 1 jogador</p></div><button className="play-button" onClick={()=>setOriginalGame(true)}>JOGAR <ChevronRight size={17}/></button></div>
+            </article>}
             {(!search || 'em breve'.includes(search.toLowerCase())) && <article className="coming-card"><div className="coming-icon"><Gamepad2 size={30}/></div><strong>Mais clássicos em breve</strong><p>Estamos preparando a biblioteca.</p><span>PRÓXIMA FASE</span></article>}
           </div>
           <div className="rom-notice" id="rom-notice"><ShieldCheck size={20}/><div><strong>Street Fighter II: The World Warrior (1991)</strong><p>O emulador já está integrado. Para iniciar, selecione uma ROM ZIP que você tenha direito de usar. O arquivo será carregado somente nesta sessão do navegador; não será enviado ao site nem publicado no GitHub. Versão esperada: World 910522 (MAME: sf2).</p><label className="rom-upload">Selecionar ROM ZIP<input type="file" accept=".zip,application/zip" onChange={event=>{const file=event.target.files?.[0];if(!file)return;if(!file.name.toLowerCase().endsWith('.zip')){event.target.value='';return;}const url=URL.createObjectURL(file);setLocalRomUrl(url);setLocalRomName(file.name);if(user)setPlaying(true);else{setAuthMode('login');setAuthOpen(true);}}}/></label>{localRomName && <p className="rom-selected">Arquivo selecionado: {localRomName}</p>}{!localRomUrl && streetFighterRomUrl && <p>ROM configurada no servidor.</p>}</div></div>
           {playing && <div className="player-overlay"><div className="player-panel"><div className="player-heading"><div><span className="eyebrow">ARCADE ONLINE / AGORA JOGANDO</span><h2>Street Fighter</h2></div><button className="icon-button" onClick={()=>setPlaying(false)} aria-label="Fechar jogo"><X/></button></div><EmulatorFrame romUrl={localRomUrl || streetFighterRomUrl}/><p className="player-help">Dica: conecte um controle USB ou Bluetooth compatível, ou use os controles na tela do emulador.</p></div></div>}
+          {originalGame && <NeonFighters onClose={()=>setOriginalGame(false)} />}
         </section>
 
         <section className="how section" id="como-funciona"><div className="eyebrow">SIMPLES ASSIM</div><h2>Jogue sem <span>instalar.</span></h2><div className="steps"><div><b>01</b><h3>Crie sua conta</h3><p>Faça seu cadastro gratuito para acessar sua área de jogador.</p></div><div><b>02</b><h3>Escolha o jogo</h3><p>A biblioteca mostra os jogos disponíveis para jogar online.</p></div><div><b>03</b><h3>Comece a jogar</h3><p>O emulador roda no navegador, sem instalação local.</p></div></div></section>

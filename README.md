@@ -50,9 +50,9 @@ A cobrança de manutenção está intencionalmente desativada. Não cobrar usuá
 
 ## Street Fighter e direitos de distribuição
 
-Street Fighter é o primeiro jogo priorizado no catálogo, mas sua ROM não está incluída. Para liberar a partida em produção, é necessário obter uma cópia e autorização que permitam hospedar e distribuir o arquivo aos visitantes. Um download gratuito encontrado na internet não comprova autorização de redistribuição. Não subir ROM comercial para o GitHub.
+Street Fighter II: The World Warrior (World 910522, 1991; MAME short name `sf2`) é o jogo priorizado no catálogo. A ROM original não está incluída. Para liberar a partida em produção, é necessário obter uma cópia e autorização que permitam hospedar e distribuir o arquivo aos visitantes. Um download gratuito encontrado na internet não comprova autorização de redistribuição. Não subir ROM comercial para o GitHub.
 
-Quando houver arquivo legalmente autorizado, configure `VITE_STREET_FIGHTER_ROM_URL` como URL HTTPS do arquivo. A URL deve ser acessível pelo navegador e a hospedagem precisa permitir tráfego e uso compatíveis com a licença.
+Quando houver arquivo legalmente autorizado de Street Fighter II (1991), configure `VITE_STREET_FIGHTER_ROM_URL` como URL HTTPS do arquivo. A URL deve ser acessível pelo navegador e a hospedagem precisa permitir tráfego e uso compatíveis com a licença.
 
 ## Desenvolvimento local
 

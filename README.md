@@ -4,8 +4,8 @@ Plataforma de jogos retrô executados no navegador. O visitante não precisa ins
 
 ## Estrutura
 
-- `/`: frontend React + Vite, publicado no Netlify.
-- `/backend`: API Node.js + Express, publicada no Render.
+- Frontend React + Vite: Netlify em https://arcade-online-iotv.netlify.app
+- API Node.js + Express: Render em https://arcade-online-api.onrender.com
 - Neon Postgres: contas, catálogo, assinaturas e dados de jogadores.
 - EmulatorJS: camada de emulação carregada no navegador a partir de CDN.
 
@@ -18,6 +18,7 @@ Plataforma de jogos retrô executados no navegador. O visitante não precisa ins
 
 ## Backend (Render)
 
+- Serviço correto: `arcade-online-api`
 - Root directory: `backend`
 - Build command: `npm install`
 - Start command: `npm start`
@@ -27,7 +28,7 @@ Plataforma de jogos retrô executados no navegador. O visitante não precisa ins
   - `PORT=10000`
   - `DATABASE_URL`: connection string do projeto Neon arcade-online (manter como segredo).
   - `JWT_SECRET`: segredo aleatório com pelo menos 32 caracteres.
-  - `FRONTEND_URL`: URL HTTPS pública do site Netlify.
+  - `FRONTEND_URL=https://arcade-online-iotv.netlify.app`
 
 ## Banco de dados
 

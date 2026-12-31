@@ -1,42 +1,69 @@
 # Arcade Online
 
-Portal de jogos retrô executados no navegador, sem exigir que o visitante instale um emulador.
+Plataforma de jogos retrô executados no navegador. O visitante não precisa instalar emulador ou baixar jogos no dispositivo.
 
-## Stack inicial
+## Estrutura
 
-- Vite + React
-- EmulatorJS carregado no navegador para a experiência arcade
-- Netlify para publicar o frontend
-- Integração futura com Render/Neon caso sejam necessários contas, favoritos e ranking
+- `/`: frontend React + Vite, publicado no Netlify.
+- `/backend`: API Node.js + Express, publicada no Render.
+- Neon Postgres: contas, catálogo, assinaturas e dados de jogadores.
+- EmulatorJS: camada de emulação carregada no navegador a partir de CDN.
 
-## Desenvolvimento
+## Frontend (Netlify)
 
+- Repositório: `Alexandrexicara/Arcade-Online`
+- Build command: `npm run build`
+- Publish directory: `dist`
+- Environment variable: `VITE_API_URL=https://arcade-online-api.onrender.com`
+
+## Backend (Render)
+
+- Root directory: `backend`
+- Build command: `npm install`
+- Start command: `npm start`
+- Health check: `/healthz`
+- Environment variables:
+  - `NODE_ENV=production`
+  - `PORT=10000`
+  - `DATABASE_URL`: connection string do projeto Neon arcade-online (manter como segredo).
+  - `JWT_SECRET`: segredo aleatório com pelo menos 32 caracteres.
+  - `FRONTEND_URL`: URL HTTPS pública do site Netlify.
+
+## Banco de dados
+
+O schema é aplicado automaticamente na inicialização da API. Ele cria usuários, catálogo de jogos e assinaturas. O endpoint `/healthz` pode responder antes da configuração do banco; cadastro/login só funcionam depois que `DATABASE_URL` for configurada no Render.
+
+## Autenticação
+
+- `POST /api/auth/register`
+- `POST /api/auth/login`
+- `GET /api/auth/me` (Bearer token)
+- `GET /api/games`
+- `GET /api/account` (Bearer token)
+
+Senhas são armazenadas com bcrypt. Tokens JWT expiram em 7 dias. As rotas de autenticação têm limitação de tentativas.
+
+## Pagamentos
+
+A cobrança de manutenção está intencionalmente desativada. Não cobrar usuários até o proprietário confirmar o valor, periodicidade e provedor de pagamento. A tabela de assinaturas já está preparada para registrar o estado da contribuição.
+
+## Street Fighter e direitos de distribuição
+
+Street Fighter é o primeiro jogo priorizado no catálogo, mas sua ROM não está incluída. Para liberar a partida em produção, é necessário obter uma cópia e autorização que permitam hospedar e distribuir o arquivo aos visitantes. Um download gratuito encontrado na internet não comprova autorização de redistribuição. Não subir ROM comercial para o GitHub.
+
+Quando houver arquivo legalmente autorizado, configure `VITE_STREET_FIGHTER_ROM_URL` como URL HTTPS do arquivo. A URL deve ser acessível pelo navegador e a hospedagem precisa permitir tráfego e uso compatíveis com a licença.
+
+## Desenvolvimento local
+
+Frontend:
 ```bash
 npm install
 npm run dev
 ```
 
-## Build
-
+Backend:
 ```bash
-npm run build
+cd backend
+npm install
+npm run dev
 ```
-
-## Street Fighter
-
-A interface inicial já apresenta Street Fighter como primeiro destaque. O player usa EmulatorJS em um iframe e espera uma URL pública de ROM autorizada.
-
-Configure `VITE_STREET_FIGHTER_ROM_URL` no ambiente de build do Netlify somente quando houver um arquivo que o projeto tenha direito de hospedar e distribuir. Não envie ROM comercial ao GitHub e não use links de cópias não autorizadas.
-
-**Importante:** a ROM de Street Fighter não está incluída. O fato de um arquivo estar disponível gratuitamente para download em algum site não significa que possa ser redistribuído ou hospedado publicamente. Consulte as regras do titular dos direitos e as licenças específicas.
-
-## Netlify
-
-- Build command: `npm run build`
-- Publish directory: `dist`
-
-O arquivo `netlify.toml` já contém essas configurações.
-
-## Observação
-
-O emulador é carregado de um CDN externo do EmulatorJS; visitantes não precisam baixar ou instalar o emulador. A disponibilidade e os termos do serviço externo devem ser verificados antes de uma operação pública em escala.

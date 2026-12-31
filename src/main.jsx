@@ -12,10 +12,10 @@ function EmulatorFrame({ romUrl }) {
     const safeUrl = JSON.stringify(romUrl);
     return `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body,#game{margin:0;width:100%;height:100%;background:#05040a;overflow:hidden}</style></head><body><div id="game"></div><script>
       window.EJS_player='#game'; window.EJS_core='arcade'; window.EJS_gameUrl=${safeUrl};
-      window.EJS_pathtodata='https://cdn.emulatorjs.org/stable/data/'; window.EJS_gameName='Street Fighter';
+      window.EJS_pathtodata='https://cdn.emulatorjs.org/stable/data/'; window.EJS_gameName='Street Fighter II: The World Warrior (1991)';
     <\/script><script src="https://cdn.emulatorjs.org/stable/data/loader.js"><\/script></body></html>`;
   }, [romUrl]);
-  return <iframe className="emulator-frame" title="Emulador de Street Fighter" srcDoc={srcDoc} allow="autoplay; fullscreen; gamepad" />;
+  return <iframe className="emulator-frame" title="Emulador de Street Fighter II: The World Warrior (1991)" srcDoc={srcDoc} allow="autoplay; fullscreen; gamepad" />;
 }
 
 function App() {
@@ -106,12 +106,12 @@ function App() {
           </div>
           <div className="game-grid">
             {(!search || 'street fighter street fighter ii luta arcade'.includes(search.toLowerCase())) && <article className="game-card featured">
-              <div className="game-art street-art"><div className="game-art-tag">PRIMEIRO JOGO</div><div className="sf-logo">STREET<br/><b>FIGHTER</b><small>ARCADE CLASSIC</small></div><div className="fighter fighter-one">龍</div><div className="fighter fighter-two">拳</div></div>
-              <div className="game-info"><div><h3>Street Fighter</h3><p>Arcade • Luta • 2 jogadores</p></div><button className="play-button" onClick={startGame}>JOGAR <ChevronRight size={17}/></button></div>
+              <div className="game-art street-art"><div className="game-art-tag">CLÁSSICO • 1991</div><div className="sf-logo">STREET<br/><b>FIGHTER II</b><small>THE WORLD WARRIOR</small></div><div className="fighter fighter-one">龍</div><div className="fighter fighter-two">拳</div></div>
+              <div className="game-info"><div><h3>Street Fighter II: The World Warrior</h3><p>1991 • Capcom • Arcade • 2 jogadores</p></div><button className="play-button" onClick={startGame}>JOGAR <ChevronRight size={17}/></button></div>
             </article>}
             {(!search || 'em breve'.includes(search.toLowerCase())) && <article className="coming-card"><div className="coming-icon"><Gamepad2 size={30}/></div><strong>Mais clássicos em breve</strong><p>Estamos preparando a biblioteca.</p><span>PRÓXIMA FASE</span></article>}
           </div>
-          <div className="rom-notice" id="rom-notice"><ShieldCheck size={20}/><div><strong>Street Fighter — preparação</strong><p>O emulador web está integrado. A partida será liberada quando houver uma ROM cuja hospedagem e distribuição estejam autorizadas pelo titular dos direitos. O cadastro já está sendo preparado, mas nenhuma cobrança será feita sem definição e configuração do pagamento.</p></div></div>
+          <div className="rom-notice" id="rom-notice"><ShieldCheck size={20}/><div><strong>Street Fighter II: The World Warrior (1991) — aguardando ROM autorizada</strong><p>Versão selecionada: Street Fighter II: The World Warrior (World 910522), de 1991 (MAME: sf2). O emulador web está integrado, mas a partida só será liberada quando houver uma ROM cuja hospedagem e distribuição estejam autorizadas pelo titular dos direitos. O cadastro já está sendo preparado, mas nenhuma cobrança será feita sem definição e configuração do pagamento.</p></div></div>
           {playing && <div className="player-overlay"><div className="player-panel"><div className="player-heading"><div><span className="eyebrow">ARCADE ONLINE / AGORA JOGANDO</span><h2>Street Fighter</h2></div><button className="icon-button" onClick={()=>setPlaying(false)} aria-label="Fechar jogo"><X/></button></div><EmulatorFrame romUrl={streetFighterRomUrl}/><p className="player-help">Dica: conecte um controle USB ou Bluetooth compatível, ou use os controles na tela do emulador.</p></div></div>}
         </section>
 
